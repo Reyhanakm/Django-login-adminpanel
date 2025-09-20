@@ -1,0 +1,40 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="p-5 bg-light rounded-3 shadow-sm">
+    <h2>Welcome, <strong>{{ user.first_name }} {{ user.last_name }}</strong>!</h2>
+    <p class="text-muted">You are now logged in as <strong>{{ user.email }}</strong>.</p>
+    <hr class="my-4">
+
+
+    <div class="mt-4">
+      <a href="{% url 'logout' %}" class="btn btn-outline-danger">Log Out</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Check auth on page load and bfcache restore
+  window.addEventListener('pageshow', (event) => {
+    fetch('{% url 'check-auth' %}', {
+      method: 'GET',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => {
+      if (!response.ok) {
+        window.location.replace('{% url "login" %}');
+      }
+    })
+    .catch(() => {
+      window.location.replace('{% url "login" %}');
+    });
+  });
+</script>
+
+
+
+{% endblock %}   

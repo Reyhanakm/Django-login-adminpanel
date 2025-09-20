@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}User Form{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h3 class="mb-4 text-center">
+    {% if form.instance.pk %}Edit User{% else %}Add New User{% endif %}
+  </h3>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <div class="text-danger small">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-success w-100">
+      {% if form.instance.pk %}Update{% else %}Create{% endif %}
+    </button>
+  </form>
+
+  <p class="text-center mt-3">
+    <a href="{% url 'user_list' %}">⬅ Back to Users</a>
+  </p>
+</div>
+
+
+<script>
+  // Check auth on page load and bfcache restore
+  window.addEventListener('pageshow', (event) => {
+    fetch('{% url 'check-auth' %}', {
+      method: 'GET',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => {
+      if (!response.ok) {
+        window.location.replace('{% url 'admin_login' %}');
+      }
+    })
+    .catch(() => {
+      window.location.replace('{% url 'admin_login' %}');
+    });
+  });
+</script>
+{% endblock %}
